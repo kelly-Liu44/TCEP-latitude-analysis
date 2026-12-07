@@ -1,4 +1,4 @@
-# Scientific package versions in the validated Python 3.11 environment.
+# Versions used for local validation on Python 3.11.
 numpy==2.2.6
 pandas==2.2.3
 scipy==1.14.1
@@ -9,3 +9,5 @@ matplotlib==3.9.2
 cartopy==0.25.0
 global-land-mask==1.0.0
 pyproj==3.7.0
+pytest==9.2.0
+ruff==0.13.0

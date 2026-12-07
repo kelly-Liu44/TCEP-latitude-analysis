@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-07",
+  "period": [
+    1980,
+    2023
+  ],
+  "P99_events": 255771,
+  "P99_extreme_cell_records": 110525522,
+  "P95_events": 273979,
+  "P95_extreme_cell_records": 406219903,
+  "P95_strict_exceedances_all_44_years": true,
+  "P99_cell_aggregation_max_event_error": 0.0,
+  "surface_float64_rescan_vs_archived_max_annual_difference": {
+    "land_contribution": 7.3890502605422625e-09,
+    "ocean_contribution": 1.6178358208662758e-08,
+    "event_mean": 7.105427357601002e-15
+  },
+  "latitude_net_trends_and_intervals_checked": 96,
+  "threshold_net_trends_and_intervals_checked": 16,
+  "P99_P95_band_points_and_intervals_match_archive": true,
+  "figure4_band_rows_and_intervals_checked": 24,
+  "full_raw_mswep_reprocessing_performed": false,
+  "raw_threshold_fields_recomputed": false,
+  "raw_input_redistributed": false,
+  "threshold_rows_compared": 6480000,
+  "threshold_wet_sample_counts_identical": true,
+  "P95_le_P99_all_grid_cells": true,
+  "scientific_tests_passed": 23,
+  "release_checks_passed": 91,
+  "complete_aggregate_bootstrap_repeated": true,
+  "figure4_bootstrap_repeated": true
+}

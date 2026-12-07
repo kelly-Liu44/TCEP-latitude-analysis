@@ -3,11 +3,13 @@
 from pathlib import Path
 import argparse
 import shutil
+import sys
 import numpy as np
 import pandas as pd
 from scipy.stats import theilslopes
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 HERE = ROOT / "figures"
 BAND_COLUMNS = [
     "0–15°N (0–10°S)",
@@ -81,6 +83,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--figure-root", type=Path, default=ROOT / "figures")
     parser.add_argument("--table-source-root", type=Path, default=ROOT / "tables")
+    parser.add_argument(
+        "--surface-annual-input",
+        type=Path,
+        default=ROOT / "metadata/revision_inputs/annual_event_surface_band.csv",
+    )
     parser.add_argument(
         "--component-dir",
         type=Path,
@@ -211,66 +218,23 @@ def main():
         "Supporting CSVs retain full precision.\n"
     )
     (T2 / "TableS02.md").write_text(text, encoding="utf-8")
-    ab = read("FigS05_land_ocean", "FigS05_annual_surface_band.csv")
-    ann = read("FigS05_land_ocean", "FigS05_annual_land_ocean.csv")
-    rows = []
-    series = []
-    for h, s in [("NH", "ocean"), ("SH", "ocean"), ("NH", "land"), ("SH", "land")]:
-        q = ab[(ab.domain == h) & (ab.surface == s)]
-        n = q.pivot(index="year", columns="band_idx", values="n_j")
-        v = q.pivot(index="year", columns="band_idx", values="vol_j")
-        alpha = n.div(n.sum(axis=1), axis=0)
-        mu = v / n
-        mu = mu.fillna(mu.mean())
-        abar = alpha.mean()
-        mubar = mu.mean()
-        da = alpha - abar
-        dm = mu - mubar
-        total = (alpha * mu).sum(axis=1)
-        r = (da * mubar).sum(axis=1)
-        w = (abar * dm).sum(axis=1)
-        inter = (da * dm).sum(axis=1)
-        reference = float((abar * mubar).sum())
-        assert np.max(np.abs(total - reference - r - w - inter)) < 1e-10
-        p = float(ann[(ann.domain == h) & (ann.surface == s)].p_value.iloc[0])
-        rows.append(
-            {
-                "hemisphere": h,
-                "surface": s,
-                "total": slope(total, n.index),
-                "mk_p": p,
-                "redistribution": slope(r, n.index),
-                "within_band": slope(w, n.index),
-                "interaction": slope(inter, n.index),
-            }
-        )
-        series.append(
-            pd.DataFrame(
-                {
-                    "year": n.index,
-                    "hemisphere": h,
-                    "surface": s,
-                    "total": total.values,
-                    "reference": reference,
-                    "redistribution": r.values,
-                    "within_band": w.values,
-                    "interaction": inter.values,
-                }
-            )
-        )
-    agg = pd.DataFrame(rows)
-    surface = read("FigS05_land_ocean", "FigS05_land_ocean_decomposition.csv")
+    from tcep.surface import surface_products
+
+    source = args.surface_annual_input
+    _, surface, agg, series = surface_products(pd.read_csv(source))
     savecsv(agg, T3, "TableS03A_surface_components.csv")
     savecsv(surface, T3, "TableS03B_surface_band_components.csv")
-    savecsv(pd.concat(series), T3, "TableS03_annual_component_series.csv")
+    savecsv(series, T3, "TableS03_annual_component_series.csv")
     text = (
-        "# Table S3. Land–ocean TCEP intensity trends and decomposition\n\n"
+        "# Table S3. Event-weighted land–ocean contributions to TCEP intensity trends\n\n"
         + mdtable(
-            ["Surface and hemisphere", "Total trend", "Decomposition"],
+            ["Surface and hemisphere", "Total trend (MK p)", "Decomposition"],
             [
                 [
                     f"{x.surface.capitalize()}, {x.hemisphere}",
-                    number(x.total),
+                    number(x.total)
+                    + (r"\*" if x.mk_p < 0.05 else "")
+                    + f" (p = {x.mk_p:.3f})",
                     " / ".join(
                         number(v)
                         for v in (x.redistribution, x.within_band, x.interaction)
@@ -281,22 +245,17 @@ def main():
         )
     )
     text += (
-        "\n\nUnits: mm (3 h)⁻¹ decade⁻¹. Each decomposition cell lists latitudinal "
-        "redistribution / within-latitude-band intensity / interaction contributions. "
-        "These are Theil–Sen trends of annually aggregated components; their slopes "
-        "are not additive. Here interaction denotes the annual interaction-series "
-        "trend, distinct from the band residual in Tables S1 and S2. This analysis "
-        "weights extreme-grid-cell records equally, whereas the main analysis weights "
-        "storm–3-hour events equally. Surface type follows precipitation-grid location; "
-        "hemisphere and latitude band follow storm-center latitude. Total trends are "
-        "not significant at p < 0.05; their Mann–Kendall p values are retained in the "
-        "supporting CSV. Component confidence intervals are not estimated, so component "
-        "significance is not assigned. Estimates use two decimals.\n"
+        "\n\nUnits: mm (3 h)⁻¹ decade⁻¹. Each event's land and ocean precipitation sums "
+        "are divided by its total extreme-cell count; annual means weight events equally. "
+        "Decomposition cells list trends of annually aggregated redistribution / within-band "
+        "surface-contribution change / interaction series. These Theil–Sen slopes need not "
+        "sum to the total slope. Surface contributions include both rainfall and the fraction "
+        "of event cells over each surface; they are not conditional surface rain rates. "
+        "Asterisks mark two-sided Mann–Kendall p < 0.05 for total trends only. "
+        "Component significance is not assigned. Supporting CSVs retain full precision.\n"
     )
     (T3 / "TableS03.md").write_text(text, encoding="utf-8")
-    print(
-        "Built compact Tables S1–S3; supporting CSVs retain computational precision; display estimates use two decimals."
-    )
+    print("Built Tables S1–S3 from event-weighted analysis inputs.")
 
 
 if __name__ == "__main__":

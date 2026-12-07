@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import argparse
+import sys
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -393,90 +394,32 @@ def prepare_supp(ev):
 
 
 def prepare_surface_cells():
-    """Classify precipitation cells by surface and retain archived CSV precision."""
-    f = folder("FigS05_land_ocean")
-    from global_land_mask import globe
+    """Stream extreme cells and partition the same event-weighted intensity used above."""
+    import subprocess
 
-    rows = []
-    for y in YEARS:
-        d = pd.read_parquet(
-            CELL_DIR / f"tcep_extreme_cells_{y}_{EVENT_SUFFIX}.parquet",
-            columns=["TC_LAT", "GRID_LAT", "GRID_LON", "PRECIP_3H_MM"],
-        )
-        lon = ((d.GRID_LON.to_numpy(float) + 180) % 360) - 180
-        land = globe.is_land(
-            np.clip(d.GRID_LAT.to_numpy(float), -89.999, 89.999),
-            np.clip(lon, -179.999, 179.999),
-        )
-        d["surface"] = np.where(land, "land", "ocean")
-        d["domain"] = np.where(d.TC_LAT >= 0, "NH", "SH")
-        for (h, s), q in d.groupby(["domain", "surface"]):
-            bi = band_index(q.TC_LAT, h)
-            q = q.assign(band_idx=bi)
-            g = (
-                q.groupby("band_idx")
-                .PRECIP_3H_MM.agg(["size", "sum"])
-                .reindex(range(4), fill_value=0)
-            )
-            for k in range(4):
-                rows.append(
-                    {
-                        "year": y,
-                        "domain": h,
-                        "surface": s,
-                        "band_idx": k,
-                        "band_label": labels(h)[k],
-                        "n_j": g.loc[k, "size"],
-                        "vol_j": g.loc[k, "sum"],
-                    }
-                )
-    ab = pd.DataFrame(rows)
-    ab.to_csv(f / "data" / "FigS05_annual_surface_band.csv", index=False)
-    # Match the archived analysis: serialized float32 sums are read as float64
-    # before deriving annual trends and latitude-band contributions.
-    ab = pd.read_csv(f / "data" / "FigS05_annual_surface_band.csv")
-    annual = []
-    decomp = []
-    for h in ["NH", "SH"]:
-        for s in ["land", "ocean"]:
-            x = ab[(ab.domain == h) & (ab.surface == s)]
-            n, v = matrices(x.rename(columns={"year": "YEAR"}))
-            st = stats_from(n, v)
-            fit, res = sen_line(st["mean"])
-            rng = np.random.default_rng(SEED)
-            bf = np.array([sen_line(fit + res[block_idx(rng)])[0] for _ in range(B)])
-            annual.append(
-                pd.DataFrame(
-                    {
-                        "domain": h,
-                        "surface": s,
-                        "year": YEARS,
-                        "N_t": n.sum(1),
-                        "TCP_mean": st["mean"],
-                        "fit": fit,
-                        "fit_lower": np.quantile(bf, 0.025, 0),
-                        "fit_upper": np.quantile(bf, 0.975, 0),
-                        "trend_per_decade": st["slope"],
-                        "p_value": st["p"],
-                    }
-                )
-            )
-            for k, label in enumerate(labels(h)):
-                decomp.append(
-                    {
-                        "domain": h,
-                        "surface": s,
-                        "band_idx": k,
-                        "band_label": label,
-                        "migration": st["mig"][k],
-                        "intensity": st["inten"][k],
-                        "residual": st["resid"][k],
-                        "total": st["total"][k],
-                    }
-                )
-    pd.concat(annual).to_csv(f / "data" / "FigS05_annual_land_ocean.csv", index=False)
-    pd.DataFrame(decomp).to_csv(
-        f / "data" / "FigS05_land_ocean_decomposition.csv", index=False
+    if not np.array_equal(YEARS, np.arange(1980, 2024)):
+        raise ValueError("The revised surface products require the 1980–2023 period")
+    target = folder("FigS05_land_ocean") / "data"
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/08_analyze_land_ocean.py"),
+            "--events-dir",
+            str(EVENT_DIR),
+            "--cells-dir",
+            str(CELL_DIR),
+            "--suffix",
+            EVENT_SUFFIX,
+            "--output-dir",
+            str(target),
+            "--repetitions",
+            str(B),
+            "--block-years",
+            str(BLOCK),
+            "--seed",
+            str(SEED),
+        ],
+        check=True,
     )
 
 

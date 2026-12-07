@@ -14,7 +14,7 @@ valid native three-hour records. Interpolation precedes analysis-period clipping
 
 TCPF searches within 1,000 km of the storm center, labels wet cells with
 four-neighbor connectivity, and retains features whose geometric centroids are
-within 500 km. Each qualifying feature is attributed independently to a storm.
+within 500 km. Each qualifying feature is associated independently with a storm.
 Coincident storms can therefore associate records with the same precipitation
 grid cell; the data are storm-associated records, not a deduplicated global
 rainfall-volume budget.
@@ -101,14 +101,45 @@ global event-mean trend. Hotspot rectangles are descriptive selections; the
 box-average slopes are not independent regional significance tests.
 
 For S5, surface type follows precipitation-grid location using `global-land-mask`;
-hemisphere and latitude band still follow the storm center. All extreme-grid
-records have equal weight. This analysis is not a partition of the event-weighted
-main trend. Component confidence intervals are not estimated for this surface
-analysis. The intermediate float32 intensity sums are serialized to CSV and
-read as float64 before downstream calculations, matching the archived workflow.
+hemisphere and latitude band follow the storm center. Each event's land and ocean
+precipitation sums are divided by its **total extreme-cell count**, including cells
+on both surfaces. Every event contributes to both annual averages; an absent
+surface contributes zero. Thus land plus ocean reconstructs event intensity and,
+after equal-event averaging, the annual hemispheric mean. Separately estimated
+Theil–Sen surface slopes need not sum to the total slope. Surface contributions
+combine changes in cell fractions and rainfall, and are not conditional surface
+rain rates. Component confidence intervals are not estimated for this analysis.
+The supplied annual sums preserve the revision calculations. A new float64 cell
+scan differs slightly from the archived surface sums because the earlier workflow
+used float32 surface subtotals; annual means agree within 1e-7 mm per 3 h.
 
 Figure S4 uses every event in each band for the histogram/KDE normalization.
 The display ends at the hemispheric 99th percentile; the visible portion is
 not renormalized. Climatological means are means of annual band means, whereas
 pooled medians summarize the complete event sample. Neither statistic measures
 event occurrence probability or, by itself, identifies a physical mechanism.
+
+## Latitude-band and percentile comparisons
+
+Original bands follow Guo and Tan (2026). Uniform 5° bands and Uniform 10° bands
+cover absolute latitudes 0–90° in both hemispheres. P99 events, time period and
+event weights are unchanged; band climatologies and annual components are
+recalculated for each configuration. Hemisphere and basin component slopes are
+fitted after annual aggregation. Figure S6 shows points only; Figure S7 also
+shows the existing 95% intervals. Both use the annual interaction-series trend.
+Figure S8 and the bandwise tables use residual slopes. Empty bands are unavailable
+for display; bands observed in fewer than three years do not have estimable
+within-band or residual trends. They remain in the exact annual accounting.
+
+The percentile comparison reselects events and recalculates event means using
+local P95 and P99 derived from **all wet periods**, including non-TC periods.
+Thresholds stay fixed through 1980–2023. The same wet minimum, feature association
+and event weighting are used. The two catalogues contain 273,979 and 255,771
+events, respectively. Tables S4–S6 report climatology, hemispheric trends and
+bandwise contributions. Broader event selection can change intensity contrasts
+and trend magnitudes; persistence of a sign is not evidence that all estimates
+are insensitive to the threshold.
+
+The six basin-total MK tests form one family for Benjamini–Hochberg adjustment.
+Only SI has an adjusted p value below .05. Figure 3 annotations retain unadjusted
+p values. This adjustment is not applied to decomposition-component intervals.

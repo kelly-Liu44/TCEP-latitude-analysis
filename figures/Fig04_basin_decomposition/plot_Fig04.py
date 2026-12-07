@@ -26,7 +26,7 @@ B = [
 C = [
     ("tot", "Total", PALETTE["total"]),
     ("mig", "Redistribution", PALETTE["migration"]),
-    ("int", "Within-band", PALETTE["intensity"]),
+    ("int", "Within-band intensity", PALETTE["intensity"]),
     ("resid", "Residual", PALETTE["residual"]),
 ]
 
@@ -53,7 +53,7 @@ def main():
         w = 0.23
         for off, (k, name, color) in zip(np.array([-1.5, -0.5, 0.5, 1.5]) * w, C):
             y = q[f"{k}_point"].to_numpy(float).copy()
-            valid = ~((bas == "NI") & (q.band_idx.to_numpy() == 3))
+            valid = np.isfinite(y) & ~((bas == "NI") & (q.band_idx.to_numpy() == 3))
             y[~valid] = np.nan
             bars = ax.bar(
                 x + off, y, w, color=color, edgecolor=PALETTE["edge"], lw=1, zorder=3
@@ -68,7 +68,7 @@ def main():
             if ix == 0:
                 handles.append(bars[0])
             for xx, v, l, h in zip(x + off, y, q[f"{k}_ci_low"], q[f"{k}_ci_high"]):
-                if l > 0 or h < 0:
+                if np.isfinite(v) and (l > 0 or h < 0):
                     ax.text(
                         xx,
                         h + 0.2 if v >= 0 else l - 0.2,
@@ -101,7 +101,7 @@ def main():
         [z[1] for z in C],
         loc="lower right",
         ncol=2,
-        fontsize=6.1,
+        fontsize=6.2,
         frameon=False,
         bbox_to_anchor=(0.965, 0.025),
         borderaxespad=0,
@@ -121,7 +121,6 @@ def main():
     )
     save(fig, output_dir / "Fig04_basin_decomposition")
     plt.close(fig)
-    None
 
 
 if __name__ == "__main__":

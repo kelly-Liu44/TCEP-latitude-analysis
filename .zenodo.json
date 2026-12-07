@@ -1,14 +1,14 @@
 {
   "title": "TCEP latitude analysis",
   "upload_type": "software",
-  "description": "<p>This project provides code to construct a global tropical cyclone extreme precipitation (TCEP) dataset using the tropical cyclone precipitation feature (TCPF) approach. It applies frequency-weighted latitude-band decomposition to quantify how within-band intensity changes and latitudinal redistribution contribute to changes in mean TCEP intensity. The package includes processing and analysis scripts, plotting code, and derived source data for reproducing the manuscript results.</p>",
+  "description": "<p>This project provides code to construct a global tropical cyclone-associated extreme precipitation (TCEP) dataset using the tropical cyclone precipitation feature (TCPF) approach. It applies frequency-weighted latitude-band decomposition to quantify how within-band intensity changes and latitudinal redistribution contribute to changes in mean TCEP intensity. The package includes processing and analysis scripts, plotting code, and derived source data for reproducing the manuscript results.</p>",
   "creators": [
     {
       "name": "Liu, Luyi",
       "orcid": "0009-0002-9443-1129"
     }
   ],
-  "version": "1.1.1",
+  "version": "1.2.0",
   "access_right": "open",
   "license": "cc-by-nc-4.0",
   "keywords": [
@@ -24,7 +24,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/kelly-Liu44/TCEP-latitude-analysis/releases/tag/v1.1.1",
+      "identifier": "https://github.com/kelly-Liu44/TCEP-latitude-analysis/releases/tag/v1.2.0",
       "relation": "isIdenticalTo",
       "resource_type": "software",
       "scheme": "url"

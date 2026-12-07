@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "Please cite this software when using the code or supplied analysis inputs."
 type: software
 title: "TCEP latitude analysis"
-version: 1.1.1
-date-released: 2026-09-22
+version: 1.2.0
+date-released: 2026-12-07
 doi: "10.5281/zenodo.22857799"
 authors:
   - family-names: Liu
@@ -12,7 +12,7 @@ authors:
 license: MIT
 repository-code: "https://github.com/kelly-Liu44/TCEP-latitude-analysis"
 abstract: >-
-  This project provides code to construct a global tropical cyclone extreme
+  This project provides code to construct a global tropical cyclone-associated extreme
   precipitation (TCEP) dataset using the tropical cyclone precipitation
   feature (TCPF) approach. It applies frequency-weighted latitude-band
   decomposition to quantify how within-band intensity changes and latitudinal

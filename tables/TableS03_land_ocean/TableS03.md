@@ -1,10 +1,10 @@
-# Table S3. Land–ocean TCEP intensity trends and decomposition
+# Table S3. Event-weighted land–ocean contributions to TCEP intensity trends
 
-| Surface and hemisphere | Total trend | Decomposition |
+| Surface and hemisphere | Total trend (MK p) | Decomposition |
 | --- | --- | --- |
-| Ocean, NH | 0.08 | 0.03 / 0.08 / 0.03 |
-| Ocean, SH | −0.02 | 0.07 / −0.03 / −0.02 |
-| Land, NH | −0.22 | −0.09 / −0.15 / 0.04 |
-| Land, SH | 0.14 | 0.06 / 0.16 / 0.00 |
+| Ocean, NH | 0.20\* (p = 0.009) | −0.01 / 0.21 / 0.01 |
+| Land, NH | 0.00 (p = 0.992) | 0.05 / −0.08 / 0.00 |
+| Ocean, SH | 0.03 (p = 0.863) | 0.02 / 0.02 / −0.02 |
+| Land, SH | 0.24\* (p = 0.002) | 0.02 / 0.19 / 0.00 |
 
-Units: mm (3 h)⁻¹ decade⁻¹. Each decomposition cell lists latitudinal redistribution / within-latitude-band intensity / interaction contributions. These are Theil–Sen trends of annually aggregated components; their slopes are not additive. Here interaction denotes the annual interaction-series trend, distinct from the band residual in Tables S1 and S2. This analysis weights extreme-grid-cell records equally, whereas the main analysis weights storm–3-hour events equally. Surface type follows precipitation-grid location; hemisphere and latitude band follow storm-center latitude. Total trends are not significant at p < 0.05; their Mann–Kendall p values are retained in the supporting CSV. Component confidence intervals are not estimated, so component significance is not assigned. Estimates use two decimals.
+Units: mm (3 h)⁻¹ decade⁻¹. Each event's land and ocean precipitation sums are divided by its total extreme-cell count; annual means weight events equally. Decomposition cells list trends of annually aggregated redistribution / within-band surface-contribution change / interaction series. These Theil–Sen slopes need not sum to the total slope. Surface contributions include both rainfall and the fraction of event cells over each surface; they are not conditional surface rain rates. Asterisks mark two-sided Mann–Kendall p < 0.05 for total trends only. Component significance is not assigned. Supporting CSVs retain full precision.

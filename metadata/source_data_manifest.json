@@ -40,19 +40,14 @@
     "bytes": 6156
   },
   {
-    "path": "figures/FigS01_TCEP_definition/FigS01_TCEP_definition_original.jpg",
-    "sha256": "0934a41ae75d419d09b0cf5223267697282cb7eafab2c69dd56922f0c56a84c9",
-    "bytes": 29705
+    "path": "figures/FigS02_TCEP_identification/data/FigS02_Walaka_extreme_cells.csv",
+    "sha256": "370547780087db7234b820acad368a731fc7c92eada4981ebf75e77c16714bc5",
+    "bytes": 158956
   },
   {
     "path": "figures/FigS02_TCEP_identification/data/FigS02_Walaka_TCPF.csv",
     "sha256": "5fffeb2b189335302214d82ba514720c29a6c90561dcd3b179e579292d7b7efe",
     "bytes": 1400923
-  },
-  {
-    "path": "figures/FigS02_TCEP_identification/data/FigS02_Walaka_extreme_cells.csv",
-    "sha256": "370547780087db7234b820acad368a731fc7c92eada4981ebf75e77c16714bc5",
-    "bytes": 158956
   },
   {
     "path": "figures/FigS03_poleward_shifts/data/FigS03_annual_mean_latitude.csv",
@@ -81,33 +76,83 @@
   },
   {
     "path": "figures/FigS05_land_ocean/data/FigS05_annual_land_ocean.csv",
-    "sha256": "c859aacf52eb44d466c4499277378c64b3938c3499c60ea13842f8ea2b4046e4",
-    "bytes": 24307
-  },
-  {
-    "path": "figures/FigS05_land_ocean/data/FigS05_annual_surface_band.csv",
-    "sha256": "37f74f5809c3a3e277dc24fe848c7941b62b4d83cad7a6625e1e3cad03dc01ff",
-    "bytes": 27084
+    "sha256": "921edd363a0eddada9e7501346c32e97014a50d75cc0ededf7017235174902cc",
+    "bytes": 24114
   },
   {
     "path": "figures/FigS05_land_ocean/data/FigS05_land_ocean_decomposition.csv",
-    "sha256": "3179141d27bbc31043a7457cd13e3a7f622e4a2452f7260758a287bcfc562711",
-    "bytes": 1669
+    "sha256": "36f9ffdec1401f5929e0895b70f30317f55bbd45926eb5c4f4c6209dad253001",
+    "bytes": 1722
   },
   {
-    "path": "tables/TableS01_latitude_decomposition/data/TableS01A_hemisphere_components.csv",
-    "sha256": "07d72ec7a63554c9bfe3bae4dca5ab2d93fbba385d78312d458ebeff2021c51f",
-    "bytes": 971
+    "path": "figures/FigS06_latitude_sensitivity/data/net_component_trends.csv",
+    "sha256": "eb885d68e4691e4ba6986cf9d042659e799a7b27850ce0906937c992687654fd",
+    "bytes": 2991
   },
   {
-    "path": "tables/TableS01_latitude_decomposition/data/TableS01B_latitude_band_components.csv",
-    "sha256": "8a7a2afb97c61d3b1fb6841f0d71593031d11903504021748b89ff0bb4416027",
-    "bytes": 2278
+    "path": "figures/FigS07_basin_sensitivity/data/net_component_trends.csv",
+    "sha256": "97c6278d9f9f463d8718e9ba97ed1633eac2f66d27b3627c310935dcb0eb3b02",
+    "bytes": 8732
   },
   {
-    "path": "tables/TableS01_latitude_decomposition/data/TableS01C_intensity_baselines.csv",
-    "sha256": "62d6ad0f43b4aaca75aaf8f0975a8b10eba253a6f41507a300536999c23c879c",
-    "bytes": 516
+    "path": "figures/FigS08_bandwise_sensitivity/data/bandwise_contributions.csv",
+    "sha256": "65797b7c3d3dd7db5e5c0a1158cd8011676410fedb728bf9b0d990d86d60c687",
+    "bytes": 38117
+  },
+  {
+    "path": "metadata/revision_archive_provenance.json",
+    "sha256": "4f5ac25820840288bf2f931eb274915dbe7ecc2ea8da8240f8500dbe8ad77a51",
+    "bytes": 15664
+  },
+  {
+    "path": "metadata/revision_inputs/annual_band_sensitivity.csv",
+    "sha256": "84908da0dcf460cc3a9a4935da5bd40aee02a8015deb860b5e68739c696542d6",
+    "bytes": 975381
+  },
+  {
+    "path": "metadata/revision_inputs/annual_event_surface.csv",
+    "sha256": "49dbe52873f35097e03bc3a2806ce5ccb2b65aa33d8432b4868cc91641ca9353",
+    "bytes": 13840
+  },
+  {
+    "path": "metadata/revision_inputs/annual_event_surface_band.csv",
+    "sha256": "7324f3c4b8f8f1f6c495a571f7a7221782de53a77929def807e7091f5da06b6d",
+    "bytes": 24855
+  },
+  {
+    "path": "metadata/revision_results/annual_component_series.csv",
+    "sha256": "7a41836e5097dbe204e61ea0867ff45ea9d7064249639b59743025c0b9ea1f2b",
+    "bytes": 168572
+  },
+  {
+    "path": "metadata/revision_results/bandwise_contributions.csv",
+    "sha256": "5ed926d79e3272ca75b15850ca4a7235b50b62b86ef659c3a4cdc27f049f20c1",
+    "bytes": 40940
+  },
+  {
+    "path": "metadata/revision_results/basin_multiple_comparisons.csv",
+    "sha256": "3f4365c97b068b2bb669f2d84c1b63dcf06601a2c52f9c042f223fd089672010",
+    "bytes": 445
+  },
+  {
+    "path": "metadata/revision_results/net_component_trends.csv",
+    "sha256": "dad0c2a2ae4e0f7b08105d3ef80c3dd1d7e65a0bb61580bdd5f7e59aaa2c24c9",
+    "bytes": 12700
+  },
+  {
+    "path": "metadata/revision_results/p95_catalogue_validation.csv",
+    "sha256": "94a4135a90ab613e477ec617735a4ae8dd1fa3d35ccce0203204c39acbc5ce8b",
+    "bytes": 1968
+  },
+  {
+    "path": "metadata/revision_results/p99_surface_catalogue_validation.csv",
+    "sha256": "0bf5dd8b856c1a9a8e9f06c21337971a9eb96cda2fb18815fc1622d5a111a1d5",
+    "bytes": 1057
+  },
+  {
+    "path": "metadata/revision_validation.json",
+    "sha256": "c471ae3dccba2562d2c0727d10a95b7e49f9d0dc7f1cbee9724b43f723861a6d",
+    "bytes": 1145
   },
   {
     "path": "tables/TableS01_latitude_decomposition/data/TableS01_source_annual_bands_NH.csv",
@@ -140,6 +185,21 @@
     "bytes": 287
   },
   {
+    "path": "tables/TableS01_latitude_decomposition/data/TableS01A_hemisphere_components.csv",
+    "sha256": "07d72ec7a63554c9bfe3bae4dca5ab2d93fbba385d78312d458ebeff2021c51f",
+    "bytes": 971
+  },
+  {
+    "path": "tables/TableS01_latitude_decomposition/data/TableS01B_latitude_band_components.csv",
+    "sha256": "8a7a2afb97c61d3b1fb6841f0d71593031d11903504021748b89ff0bb4416027",
+    "bytes": 2278
+  },
+  {
+    "path": "tables/TableS01_latitude_decomposition/data/TableS01C_intensity_baselines.csv",
+    "sha256": "62d6ad0f43b4aaca75aaf8f0975a8b10eba253a6f41507a300536999c23c879c",
+    "bytes": 516
+  },
+  {
     "path": "tables/TableS02_basin_decomposition/data/TableS02_basin_band_components.csv",
     "sha256": "55afd02ef0cf9a862e83d47628c5b79200782f3d23baf73fe890dd12ec2ab892",
     "bytes": 6313
@@ -150,18 +210,33 @@
     "bytes": 304
   },
   {
+    "path": "tables/TableS03_land_ocean/data/TableS03_annual_component_series.csv",
+    "sha256": "9a7a048c16d41b168f21e05e5077aa460a18fa1d42b11e5d4203c4c98b0f2a94",
+    "bytes": 22970
+  },
+  {
     "path": "tables/TableS03_land_ocean/data/TableS03A_surface_components.csv",
-    "sha256": "dc86577a38306916c75794c1211debec5aaa2a2dac4e55c921fca60c96209086",
-    "bytes": 521
+    "sha256": "fad48adb57e61812defe170a0fe8df402fc75a231e50980fad05b1b527aac2c6",
+    "bytes": 530
   },
   {
     "path": "tables/TableS03_land_ocean/data/TableS03B_surface_band_components.csv",
-    "sha256": "9c89b366e6a4c37e304e4ba889b13c2b7a9ff3917dbe427b580e7e8d821d9d10",
-    "bytes": 1699
+    "sha256": "36f9ffdec1401f5929e0895b70f30317f55bbd45926eb5c4f4c6209dad253001",
+    "bytes": 1722
   },
   {
-    "path": "tables/TableS03_land_ocean/data/TableS03_annual_component_series.csv",
-    "sha256": "81d2c388e5705fb9fb6a1ee81a80bbbab3fbc7a28a8db03d42642111e07e8e23",
-    "bytes": 20121
+    "path": "tables/TableS04_threshold_climatology/data/TableS04_full_precision.csv",
+    "sha256": "78adfc046ac94c8364796acfbe82439940036ca5880bbbae6dce6ff7a6e28360",
+    "bytes": 5784
+  },
+  {
+    "path": "tables/TableS05_threshold_hemisphere/data/TableS05_full_precision.csv",
+    "sha256": "ece6aba7369b5abfbb7b8c57ec4cc5e8808b172f650fda879e0813b9c150b5ed",
+    "bytes": 1987
+  },
+  {
+    "path": "tables/TableS06_threshold_bands/data/TableS06_full_precision.csv",
+    "sha256": "78adfc046ac94c8364796acfbe82439940036ca5880bbbae6dce6ff7a6e28360",
+    "bytes": 5784
   }
 ]

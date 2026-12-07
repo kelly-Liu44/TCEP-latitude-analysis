@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "TCEP-latitude-analysis"
-version = "1.1.1"
-description = "Tropical cyclone extreme precipitation intensity trends and poleward redistribution"
+version = "1.2.0"
+description = "Tropical cyclone-associated extreme precipitation intensity trends and poleward redistribution"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

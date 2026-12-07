@@ -23,7 +23,7 @@ def threshold_lookup(table: pd.DataFrame, column: str = "POT99_MM_3H") -> np.nda
 
 
 def select_extreme_cells(cells: pd.DataFrame, thresholds: np.ndarray) -> pd.DataFrame:
-    """Return TCPF cells strictly exceeding their local wet-period POT99."""
+    """Return TCPF cells strictly exceeding the supplied local wet-period threshold."""
     required = {
         "SID",
         "TIME",

@@ -1,4 +1,4 @@
-"""Compute local wet-period POT99 thresholds from native MSWEP V2.8 fields.
+"""Compute local wet-period percentile thresholds from native MSWEP V2.8 fields.
 
 The calculation uses a resumable 500-bin global histogram. All values strictly
 greater than 0.3 mm/3h enter the wet sample. Values above the histogram ceiling
@@ -107,8 +107,9 @@ def exact_unbounded_thresholds(
     expected_wet_counts: np.ndarray,
     start_year: int,
     end_year: int,
+    quantile: float = 0.99,
 ) -> pd.DataFrame:
-    """Compute exact nearest-rank POT99 for cells whose rank exceeds 120 mm/3h.
+    """Compute exact nearest-rank quantiles whose ranks exceed 120 mm/3h.
 
     Only the unresolved cells are reread. Their values are never clipped or
     binned, so this refinement has no precipitation ceiling.
@@ -116,7 +117,7 @@ def exact_unbounded_thresholds(
     rows = np.asarray(rows, dtype=np.int64)
     expected_wet_counts = np.asarray(expected_wet_counts, dtype=np.uint64)
     if rows.size == 0:
-        return pd.DataFrame(columns=["ROW", "POT99_MM_3H"])
+        return pd.DataFrame(columns=["ROW", f"POT{quantile * 100:g}_MM_3H"])
 
     # Convert canonical flattened rows to native MSWEP latitude and longitude indices.
     latitude_indices = rows // NLON
@@ -174,12 +175,12 @@ def exact_unbounded_thresholds(
                 f"does not match histogram count {expected_count}"
             )
         ordered = np.sort(np.asarray(values, dtype=np.float32))
-        rank = int(np.ceil(0.99 * observed_count))
+        rank = int(np.ceil(quantile * observed_count))
         exact_values[cell_index] = ordered[rank - 1]
     return pd.DataFrame(
         {
             "ROW": rows,
-            "POT99_MM_3H": exact_values,
+            f"POT{quantile * 100:g}_MM_3H": exact_values,
             "THRESHOLD_METHOD": "exact nearest-rank (unbounded tail refinement)",
             "IS_EXACT_TAIL_REFINEMENT": True,
         }
@@ -392,8 +393,9 @@ def derive_thresholds(
     output: Path,
     start_year: int,
     end_year: int,
+    quantile: float = 0.99,
 ) -> None:
-    """Derive POT99 and exactly refine every rank above the histogram ceiling."""
+    """Derive local wet-period quantiles and refine ranks above the histogram ceiling."""
     if any(
         read_block_year(cumulative_block_path(work_dir, index)) != end_year
         for index in range(N_BLOCKS)
@@ -425,7 +427,7 @@ def derive_thresholds(
         in_range_total = block.sum(axis=1, dtype=np.uint64)
         total = in_range_total + np.asarray(overflow, dtype=np.uint64)
         valid = total > 0
-        target = np.ceil(0.99 * total).astype(np.uint64)
+        target = np.ceil(quantile * total).astype(np.uint64)
         unresolved = valid & (target > in_range_total)
         if unresolved.any():
             unresolved_rows.append(start + np.flatnonzero(unresolved))
@@ -442,7 +444,7 @@ def derive_thresholds(
                         "GRID_LAT": (89.95 - (rows // NLON) * 0.1).astype(np.float32),
                         "GRID_LON": ((rows % NLON) * 0.1 + 0.05).astype(np.float32),
                         "N_WET": total[resolved].astype(np.uint32),
-                        "POT99_MM_3H": BIN_CENTRES[indices],
+                        f"POT{quantile * 100:g}_MM_3H": BIN_CENTRES[indices],
                         "THRESHOLD_METHOD": "nearest-rank 500-bin histogram",
                         "IS_EXACT_TAIL_REFINEMENT": False,
                     }
@@ -463,6 +465,7 @@ def derive_thresholds(
             counts_to_verify,
             start_year,
             end_year,
+            quantile,
         )
         exact["GRID_LAT"] = (89.95 - (exact["ROW"] // NLON) * 0.1).astype(np.float32)
         exact["GRID_LON"] = ((exact["ROW"] % NLON) * 0.1 + 0.05).astype(np.float32)
@@ -475,16 +478,20 @@ def derive_thresholds(
         raise RuntimeError("Threshold output contains duplicate canonical grid rows")
     thresholds["WET_SAMPLE_RULE"] = ">0.3 mm/3h"
     thresholds["QUANTILE_METHOD"] = (
-        "nearest-rank; exact unbounded refinement when POT99 >120 mm/3h"
+        "nearest-rank; exact unbounded refinement above 120 mm/3h"
     )
     thresholds["BIN_WIDTH_MM_3H"] = np.float32(
         (HISTOGRAM_MAX_MM_3H - WET_MIN_MM_3H) / N_BINS
     )
+    thresholds["QUANTILE_LEVEL"] = quantile
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     thresholds.to_parquet(temporary, index=False)
     temporary.replace(output)
-    print(f"Wrote {len(thresholds):,} POT99 thresholds: {output}", flush=True)
+    print(
+        f"Wrote {len(thresholds):,} P{quantile * 100:g} thresholds: {output}",
+        flush=True,
+    )
 
 
 def main() -> None:
@@ -496,8 +503,23 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--start-year", type=int, default=1980)
     parser.add_argument("--end-year", type=int, default=2023)
+    parser.add_argument(
+        "--quantile",
+        type=float,
+        default=0.99,
+        help="Local wet-period quantile, e.g. .99 or .95",
+    )
+    parser.add_argument(
+        "--derive-only",
+        action="store_true",
+        help="Reuse completed cumulative histograms without rescanning raw fields",
+    )
     args = parser.parse_args()
+    if not 0 < args.quantile < 1:
+        parser.error("--quantile must lie strictly between zero and one")
     for year in range(args.start_year, args.end_year + 1):
+        if args.derive_only:
+            break
         if year_is_fully_merged(args.work_dir, year):
             print(f"[{year}] cumulative blocks already include this year", flush=True)
             continue
@@ -510,6 +532,7 @@ def main() -> None:
         args.output,
         args.start_year,
         args.end_year,
+        args.quantile,
     )
 
 

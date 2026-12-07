@@ -1,4 +1,4 @@
-"""Render Figure S5 with extreme-cell land/ocean labels in a 2 × 2 layout."""
+"""Render event-weighted land/ocean contributions in the manuscript 2 × 2 layout."""
 
 from pathlib import Path
 import sys, numpy as np, pandas as pd, matplotlib.pyplot as plt
@@ -22,7 +22,7 @@ def main():
     )
     cols = {"land": PALETTE["migration"], "ocean": PALETTE["ocean"]}
     ts = (
-        np.floor((a.TCP_mean.min() - 3) / 5) * 5,
+        0,
         np.ceil((a.TCP_mean.max() + 3) / 5) * 5,
     )
     vals = d[["migration", "intensity"]].to_numpy(float)
@@ -60,7 +60,7 @@ def main():
             ax.text(
                 0.975,
                 0.975 if surf == "ocean" else 0.895,
-                f"{surf.title()}: {q.trend_per_decade.iloc[0]:.2f} mm (3 h)$^{{-1}}$ decade$^{{-1}}$ ({ptext(q.p_value.iloc[0])})",
+                f"{surf.title()}: {q.trend_per_decade.iloc[0]:.{3 if abs(q.trend_per_decade.iloc[0]) < 0.01 else 2}f} mm (3 h)$^{{-1}}$ decade$^{{-1}}$ ({ptext(q.p_value.iloc[0])})",
                 transform=ax.transAxes,
                 ha="right",
                 va="top",
@@ -81,7 +81,10 @@ def main():
         heading(ax, "ab"[j], f"{'Northern' if h == 'NH' else 'Southern'} Hemisphere")
         box(ax)
         if j == 0:
-            ax.set_ylabel("TCEP mean intensity (mm (3 h)$^{-1}$)", fontweight="bold")
+            ax.set_ylabel(
+                "Contribution to event-mean intensity\n(mm (3 h)$^{-1}$)",
+                fontweight="bold",
+            )
         else:
             ax.tick_params(axis="y", left=False, labelleft=False)
         ax = axs[1, j]
@@ -162,7 +165,6 @@ def main():
     )
     save(fig, output_dir / "FigS05_land_ocean")
     plt.close(fig)
-    None
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Build storm/time-step TCEP events from TCPF cell tables and local POT99."""
+"""Build storm/time-step TCEP events from TCPF cells and a local percentile field."""
 
 from __future__ import annotations
 
@@ -96,6 +96,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tcpf", type=Path, required=True)
     parser.add_argument("--thresholds", type=Path, required=True)
+    parser.add_argument(
+        "--threshold-column",
+        default="POT99_MM_3H",
+        help="Threshold field, e.g. POT99_MM_3H or POT95_MM_3H",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
         "--cells-output",
@@ -103,7 +108,9 @@ def main() -> None:
         help="Optional extreme-cell table for maps and surface analyses",
     )
     args = parser.parse_args()
-    thresholds = threshold_lookup(pd.read_parquet(args.thresholds))
+    thresholds = threshold_lookup(
+        pd.read_parquet(args.thresholds), args.threshold_column
+    )
     source = pq.ParquetFile(args.tcpf)
     missing = set(CELL_COLUMNS).difference(source.schema.names)
     if missing:

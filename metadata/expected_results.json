@@ -123,5 +123,44 @@
       "trend_per_decade": 0.1514866568825461,
       "p_value": 0.1721193819033327
     }
+  ],
+  "version": "1.2.0",
+  "surface_trends": [
+    {
+      "hemisphere": "NH",
+      "surface": "ocean",
+      "total": 0.200727758926202,
+      "mk_p": 0.0093396294875091,
+      "redistribution": -0.0087976214633786,
+      "within_band": 0.2096740527315239,
+      "interaction": 0.0070854642554827
+    },
+    {
+      "hemisphere": "NH",
+      "surface": "land",
+      "total": -0.002002064205214,
+      "mk_p": 0.9919301238572448,
+      "redistribution": 0.0538710446336639,
+      "within_band": -0.0785347335941155,
+      "interaction": 0.0049846176582111
+    },
+    {
+      "hemisphere": "SH",
+      "surface": "ocean",
+      "total": 0.0253647278219426,
+      "mk_p": 0.863482766117042,
+      "redistribution": 0.0212958486949752,
+      "within_band": 0.0212994851518372,
+      "interaction": -0.0178114967398676
+    },
+    {
+      "hemisphere": "SH",
+      "surface": "land",
+      "total": 0.2376961014187957,
+      "mk_p": 0.0015467617810518,
+      "redistribution": 0.0193349787588353,
+      "within_band": 0.1939795068353594,
+      "interaction": 0.0025524956954203
+    }
   ]
 }

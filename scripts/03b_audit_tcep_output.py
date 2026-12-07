@@ -1,4 +1,4 @@
-"""Audit one annual TCEP event table and its strict-POT99 extreme cells."""
+"""Audit one annual TCEP event table and its strict percentile-threshold exceedances."""
 
 from __future__ import annotations
 
@@ -35,7 +35,10 @@ CELL_COLUMNS = {
 
 
 def audit(
-    events_path: Path, cells_path: Path, expected_year: int
+    events_path: Path,
+    cells_path: Path,
+    expected_year: int,
+    threshold_column: str = "POT99_MM_3H",
 ) -> dict[str, int | float]:
     """Stream extreme cells and prove that their aggregation matches events."""
     events = pd.read_parquet(events_path)
@@ -61,7 +64,8 @@ def audit(
         raise ValueError("Event interpolation flag is not Boolean")
 
     source = pq.ParquetFile(cells_path)
-    missing_cells = CELL_COLUMNS.difference(source.schema.names)
+    cell_columns = CELL_COLUMNS.difference({"POT99_MM_3H"}) | {threshold_column}
+    missing_cells = cell_columns.difference(source.schema.names)
     if missing_cells:
         raise ValueError(f"Missing extreme-cell columns: {sorted(missing_cells)}")
     partials = []
@@ -69,21 +73,23 @@ def audit(
     minimum_margin = np.inf
     for row_group in range(source.num_row_groups):
         frame = source.read_row_group(
-            row_group, columns=sorted(CELL_COLUMNS)
+            row_group, columns=sorted(cell_columns)
         ).to_pandas()
         if frame.empty:
             continue
         if set(frame["YEAR"].astype(int).unique()) != {expected_year}:
             raise ValueError(f"Extreme-cell YEAR values do not match {expected_year}")
         precipitation = frame["PRECIP_3H_MM"].to_numpy(dtype=np.float64)
-        thresholds = frame["POT99_MM_3H"].to_numpy(dtype=np.float64)
+        thresholds = frame[threshold_column].to_numpy(dtype=np.float64)
         if np.any(~np.isfinite(precipitation)) or np.any(~np.isfinite(thresholds)):
             raise ValueError(
                 f"Non-finite extreme value or threshold in row group {row_group}"
             )
         margins = precipitation - thresholds
         if np.any(margins <= 0):
-            raise ValueError(f"Non-strict POT99 exceedance in row group {row_group}")
+            raise ValueError(
+                f"Non-strict threshold exceedance in row group {row_group}"
+            )
         if not pd.api.types.is_bool_dtype(frame["IS_INTERPOLATED_TIMESTEP"].dtype):
             raise ValueError(
                 f"Cell interpolation flag is not Boolean in row group {row_group}"
@@ -156,8 +162,9 @@ def main() -> None:
     parser.add_argument("--cells", type=Path, required=True)
     parser.add_argument("--year", type=int, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--threshold-column", default="POT99_MM_3H")
     args = parser.parse_args()
-    result = audit(args.events, args.cells, args.year)
+    result = audit(args.events, args.cells, args.year, args.threshold_column)
     record = pd.DataFrame([result])
     args.report.parent.mkdir(parents=True, exist_ok=True)
     if args.report.exists():

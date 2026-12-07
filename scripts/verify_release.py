@@ -101,8 +101,7 @@ def verify(bootstrap=False):
         assert region["lon_min"] < region["lon_max"]
         assert region["lat_min"] < region["lat_max"]
         expected_phrase = (
-            f'{region["name"]} (box {region["box"]}; '
-            f'{region["caption_coordinates"]})'
+            f"{region['name']} (box {region['box']}; {region['caption_coordinates']})"
         )
         assert expected_phrase in caption
     checks.append("Figure 1 box metadata matches caption")
@@ -130,8 +129,18 @@ def verify(bootstrap=False):
     assert empty.filter(like="_point").isna().all().all()
     checks.append("NI empty band is unavailable")
     surface = read("figures/FigS05_land_ocean/data/FigS05_annual_land_ocean.csv")
-    assert (surface.p_value > 0.05).all()
-    checks.append("surface total trends are nonsignificant")
+    for h, name, slope, p in [
+        ("NH", "ocean", 0.2007277589262021, 0.00933962948750915),
+        ("SH", "land", 0.23769610141879574, 0.0015467617810518237),
+    ]:
+        q = surface.loc[surface.domain.eq(h) & surface.surface.eq(name)].sort_values(
+            "year"
+        )
+        equal(h + name + " trend", theil_sen_per_decade(q.TCP_mean, q.year), slope)
+        equal(h + name + " MK", mann_kendall_pvalue(q.TCP_mean), p)
+    from verify_revision import verify as verify_revision
+
+    verify_revision(bootstrap=False)
     print(f"{len(checks)} checks passed. Bootstrap recalculated: {bootstrap}.")
     return checks
 

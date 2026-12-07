@@ -115,3 +115,12 @@ anchors, latitude decomposition and table consistency. Tests do not fetch raw
 MSWEP or start a 44-year calculation. Add `--bootstrap` to repeat the aggregate
 component interval calculations. Dependency versions used for local numerical
 validation are listed in `requirements-tested.txt`.
+
+## 6. Revised sensitivity and land–ocean analyses
+
+[REVISION_WORKFLOW.md](REVISION_WORKFLOW.md) specifies the P99/P95 event selection,
+Original/Uniform 5°/Uniform 10° comparisons, event-weighted surface partition,
+Figure 4 source regeneration and Tables S4–S6. The revised S5 uses event weights;
+older grid-cell-weighted surface summaries must not be used with the current
+plot/table scripts. Use `--surface-annual-input` for externally regenerated
+surface-band sums when rebuilding Table S3.

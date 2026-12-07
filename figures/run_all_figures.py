@@ -17,6 +17,9 @@ FIGURES = {
     "FigS03": "FigS03_poleward_shifts",
     "FigS04": "FigS04_intensity_distributions",
     "FigS05": "FigS05_land_ocean",
+    "FigS06": "FigS06_latitude_sensitivity",
+    "FigS07": "FigS07_basin_sensitivity",
+    "FigS08": "FigS08_bandwise_sensitivity",
 }
 
 
