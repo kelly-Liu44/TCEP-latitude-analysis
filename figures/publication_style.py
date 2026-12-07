@@ -118,7 +118,14 @@ def save(fig, stem):
             options["dpi"] = 600
         if extension == "tif":
             options["pil_kwargs"] = {"compression": "tiff_lzw"}
-        fig.savefig(stem.with_suffix("." + extension), **options)
+        path = stem.with_suffix("." + extension)
+        fig.savefig(path, **options)
+        if extension == "svg":
+            text = path.read_text(encoding="utf-8")
+            path.write_text(
+                "\n".join(line.rstrip() for line in text.splitlines()) + "\n",
+                encoding="utf-8",
+            )
 
 
 def interval_bars(ax, x, lower, upper, cap_width=0.07):
