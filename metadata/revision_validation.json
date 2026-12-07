@@ -26,7 +26,7 @@
   "threshold_wet_sample_counts_identical": true,
   "P95_le_P99_all_grid_cells": true,
   "scientific_tests_passed": 24,
-  "release_checks_passed": 91,
+  "release_checks_passed": 92,
   "complete_aggregate_bootstrap_repeated": true,
   "figure4_bootstrap_repeated": true
 }

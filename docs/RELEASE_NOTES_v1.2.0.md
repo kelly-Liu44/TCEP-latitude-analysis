@@ -26,7 +26,7 @@ Both threshold fields use identical wet-sample counts at 6,480,000 grid
 cells, and P95 does not exceed P99 anywhere. Aggregate and bandwise trend
 estimates and bootstrap intervals reproduce the archived calculations.
 
-The 24 scientific tests and 91 release checks passed locally. Raw MSWEP
+The 24 scientific tests and 92 release checks passed locally. Raw MSWEP
 fields and full TCPF/event/cell catalogues are not included; data terms are
 unchanged. The source-code license remains MIT. See
 [REVISION_WORKFLOW.md](REVISION_WORKFLOW.md) for commands and numerical anchors.
