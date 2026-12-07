@@ -151,8 +151,13 @@
   },
   {
     "path": "metadata/revision_validation.json",
-    "sha256": "c471ae3dccba2562d2c0727d10a95b7e49f9d0dc7f1cbee9724b43f723861a6d",
+    "sha256": "b670d373a46b86ec41e348cef4042167c8c2a0d6df582f64a7548f76da5da040",
     "bytes": 1145
+  },
+  {
+    "path": "tables/latitude_band_sensitivity/data/latitude_band_contributions.csv",
+    "sha256": "2bfb838e3e5d6614925be3aa770736d5b1e48959e06cb08ddf921975c6a9ed4b",
+    "bytes": 11388
   },
   {
     "path": "tables/TableS01_latitude_decomposition/data/TableS01_source_annual_bands_NH.csv",

@@ -22,7 +22,9 @@ def threshold_lookup(table: pd.DataFrame, column: str = "POT99_MM_3H") -> np.nda
     return lookup
 
 
-def select_extreme_cells(cells: pd.DataFrame, thresholds: np.ndarray) -> pd.DataFrame:
+def select_extreme_cells(
+    cells: pd.DataFrame, thresholds: np.ndarray, threshold_column: str = "POT99_MM_3H"
+) -> pd.DataFrame:
     """Return TCPF cells strictly exceeding the supplied local wet-period threshold."""
     required = {
         "SID",
@@ -53,16 +55,18 @@ def select_extreme_cells(cells: pd.DataFrame, thresholds: np.ndarray) -> pd.Data
         np.isfinite(local_threshold)
         & (work["PRECIP_3H_MM"].to_numpy() > local_threshold)
     ]
-    selected["POT99_MM_3H"] = local_threshold[
+    selected[threshold_column] = local_threshold[
         np.isfinite(local_threshold)
         & (work["PRECIP_3H_MM"].to_numpy() > local_threshold)
     ]
     return selected
 
 
-def build_events(cells: pd.DataFrame, thresholds: np.ndarray) -> pd.DataFrame:
+def build_events(
+    cells: pd.DataFrame, thresholds: np.ndarray, threshold_column: str = "POT99_MM_3H"
+) -> pd.DataFrame:
     """Average strict local-POT exceedances by storm and three-hour time step."""
-    selected = select_extreme_cells(cells, thresholds)
+    selected = select_extreme_cells(cells, thresholds, threshold_column)
     if selected.empty:
         return pd.DataFrame(
             columns=[

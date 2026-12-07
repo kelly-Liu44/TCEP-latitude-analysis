@@ -152,6 +152,29 @@ def test_p95_and_p99_use_distinct_nearest_ranks(tmp_path, monkeypatch):
         np.testing.assert_array_equal(table[f"POT{quantile * 100:g}_MM_3H"], expected)
 
 
+def test_p95_selection_preserves_its_threshold_name_and_recalculates_event_mean():
+    from tcep.events import build_events, select_extreme_cells
+
+    cells = pd.DataFrame(
+        dict(
+            SID=["A", "A"],
+            TIME=pd.to_datetime(["2000-01-01", "2000-01-01"], utc=True),
+            BASIN=["WP", "WP"],
+            TC_LAT=[10.0, 10.0],
+            GRID_LAT=[10.0, 10.0],
+            GRID_LON=[150.0, 150.1],
+            PRECIP_3H_MM=[10.0, 20.0],
+            ROW=[0, 1],
+        )
+    )
+    p95 = np.array([5.0, 5.0])
+    p99 = np.array([15.0, 15.0])
+    selected = select_extreme_cells(cells, p95, "POT95_MM_3H")
+    assert "POT95_MM_3H" in selected and "POT99_MM_3H" not in selected
+    assert build_events(cells, p95, "POT95_MM_3H").TCEP_INTENSITY_MM_3H.iloc[0] == 15.0
+    assert build_events(cells, p99).TCEP_INTENSITY_MM_3H.iloc[0] == 20.0
+
+
 def test_basin_multiple_testing_matches_the_six_test_family():
     from tcep.statistics import benjamini_hochberg
 

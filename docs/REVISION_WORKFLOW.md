@@ -46,6 +46,10 @@ shows net points only; S7 includes all basin intervals without truncation; S8
 shows bandwise redistribution, within-band intensity and residuals.
 Tables S4–S6 use P99/P95 rows; each Table S6 band cell lists
 redistribution / within-band intensity / residual, as in Table S1.
+The same table command also produces the unnumbered
+`tables/latitude_band_sensitivity/latitude_band_sensitivity.md` with the
+three latitude-band configurations in the format of Table S1. It does not
+assign a new supplementary table number.
 
 ## Start from the event catalogues
 

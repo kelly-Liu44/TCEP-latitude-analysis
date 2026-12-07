@@ -25,7 +25,7 @@
   "threshold_rows_compared": 6480000,
   "threshold_wet_sample_counts_identical": true,
   "P95_le_P99_all_grid_cells": true,
-  "scientific_tests_passed": 23,
+  "scientific_tests_passed": 24,
   "release_checks_passed": 91,
   "complete_aggregate_bootstrap_repeated": true,
   "figure4_bootstrap_repeated": true

@@ -31,6 +31,57 @@ def main():
         keep_default_na=False,
         na_values=[""],
     )
+    latitude = bands.loc[
+        bands.percentile.eq(99) & bands.domain.isin(["NH", "SH"])
+    ].copy()
+    latitude_folder = args.output_dir / "latitude_band_sensitivity"
+    (latitude_folder / "data").mkdir(parents=True, exist_ok=True)
+    latitude.to_csv(
+        latitude_folder / "data/latitude_band_contributions.csv",
+        index=False,
+        float_format="%.17g",
+    )
+    text = ["# Latitude-band contributions under three band definitions", ""]
+    for config in ["Original bands", "Uniform 5° bands", "Uniform 10° bands"]:
+        subset = latitude.loc[latitude.configuration.eq(config)]
+        north = subset.loc[subset.domain.eq("NH")].sort_values("band_index")
+        south = subset.loc[subset.domain.eq("SH")].sort_values("band_index")
+        columns = [
+            "Hemisphere",
+            *[
+                f"{a.lower_abs_lat:g}–{a.upper_abs_lat:g}°N ({b.lower_abs_lat:g}–{b.upper_abs_lat:g}°S)"
+                for a, b in zip(north.itertuples(), south.itertuples())
+            ],
+        ]
+        rows = []
+        for h in ["NH", "SH"]:
+            cells = []
+            for row in (
+                subset.loc[subset.domain.eq(h)].sort_values("band_index").itertuples()
+            ):
+                if row.n_events == 0:
+                    cells.append("—")
+                else:
+                    cells.append(
+                        " / ".join(
+                            table_format.number(getattr(row, component))
+                            if pd.notna(getattr(row, component))
+                            else "NE"
+                            for component in [
+                                "redistribution",
+                                "within_band",
+                                "residual",
+                            ]
+                        )
+                    )
+            rows.append([h, *cells])
+        text += [f"## {config}", "", table_format.mdtable(columns, rows), ""]
+    text.append(
+        "Units: mm (3 h)⁻¹ decade⁻¹. Cells list redistribution / within-band intensity / residual. These are point estimates without significance marks. A dash denotes no events; NE denotes an unavailable estimate from fewer than three observed years. Full-precision CSVs retain counts and sampling status."
+    )
+    (latitude_folder / "latitude_band_sensitivity.md").write_text(
+        "\n".join(text) + "\n", encoding="utf-8"
+    )
     select = bands.configuration.eq("Original bands") & bands.domain.isin(["NH", "SH"])
     bands = bands.loc[select].copy()
     net = net.loc[

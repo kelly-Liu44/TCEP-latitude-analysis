@@ -130,7 +130,9 @@ def main() -> None:
     try:
         for row_group in range(source.num_row_groups):
             cells = source.read_row_group(row_group, columns=CELL_COLUMNS).to_pandas()
-            extreme_cells = select_extreme_cells(cells, thresholds)
+            extreme_cells = select_extreme_cells(
+                cells, thresholds, args.threshold_column
+            )
             partial = aggregate_partial_events(extreme_cells)
             if not partial.empty:
                 partial_events.append(partial)
